@@ -1,0 +1,4 @@
+# tools/ 스크립트용 (functions/core.py를 같이 씀)
+google-genai
+pydantic
+rapidfuzz

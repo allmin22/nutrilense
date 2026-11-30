@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // 사용자 프로필 (닉네임). 탈퇴 기능 전까지 삭제 금지.
+    match /users/{uid} {
+      allow read, create, update: if isOwner(uid);
+      allow delete: if false;
+    }
+
+    // 광고 대조 리포트
+    //   앱이 할 수 있는 일은 딱 세 가지:
+    //     ① 만들기  : 광고 업로드 직후 (status = analyzing)
+    //     ② 제품 선택: needs_product → comparing, selectedProduct만 바꿈
+    //     ③ 삭제
+    //   extracted / candidates / matchState / result / errorReason 은
+    //   Cloud Functions(관리자 권한, 보안 규칙 적용 안 받음)만 쓸 수 있다 → 결과 조작 불가
+    match /reports/{reportId} {
+      allow read, delete: if isOwner(resource.data.uid);
+
+      allow create: if isOwner(request.resource.data.uid)
+        && request.resource.data.keys().hasOnly(['uid', 'imagePath', 'status', 'selectedProduct', 'createdAt'])
+        && request.resource.data.status == 'analyzing'
+        && request.resource.data.selectedProduct == null
+        && request.resource.data.imagePath is string
+        && request.resource.data.imagePath.matches('ads/' + request.auth.uid + '/[^/]+');
+
+      allow update: if isOwner(resource.data.uid)
+        && resource.data.status == 'needs_product'
+        && request.resource.data.status == 'comparing'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'selectedProduct'])
+        && (request.resource.data.selectedProduct == null
+            || (request.resource.data.selectedProduct is map
+                && request.resource.data.selectedProduct.reportNo is string));
+    }
+
+    // 그 밖의 모든 컬렉션은 앱에서 접근 불가 (기본 거부)
+  }
+}

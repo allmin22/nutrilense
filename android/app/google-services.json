@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "538011636104",
+    "project_id": "nutrilense-af179",
+    "storage_bucket": "nutrilense-af179.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:538011636104:android:15c896c80ad409a03eea3d",
+        "android_client_info": {
+          "package_name": "com.yourteam.nutrilense"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "538011636104-ure4vh8q43d5127b6bp2jb3eca1d9rbt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yourteam.nutrilense",
+            "certificate_hash": "caf8c75cc3d96539ae5f7492223292ed441459d4"
+          }
+        },
+        {
+          "client_id": "538011636104-rdmi765g2dstdkkg73bqem0qids4mpv4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAt9B-BtkOxKmm6fnI_qo4_LGLSaXODSJk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "538011636104-rdmi765g2dstdkkg73bqem0qids4mpv4.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "538011636104-afmbnhmncofi6o4sf83um07ko0hlrqh7.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.yourteam.nutrilense"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

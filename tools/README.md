@@ -10,6 +10,7 @@
 | make_functions_data.py | products.json → functions/data/products_slim.json.gz (서버용, 약 4MB) | `python tools/make_functions_data.py` 후 `firebase deploy --only functions` |
 | pipeline_test.py | 광고 이미지 → 리포트를 서버와 같은 코드로 로컬 실행 (배포 전 확인용) | `$env:GEMINI_API_KEY="키"; python tools/pipeline_test.py ads/ad1.png` |
 | ocr_test.py | 오픈소스 OCR(EasyOCR/PaddleOCR)과 Gemini 읽기 비교 실험 (발표 자료용) | `python tools/ocr_test.py --engine easyocr` |
+| eval_rules.py | 식약처 적발 문구(ads/labels)를 2·3번 카드가 얼마나 잡는지 측정 + 정상 광고 오탐 확인 | `python tools/eval_rules.py --regex-only` / `python tools/eval_rules.py` |
 
 자주 바꾸는 파일 (모두 `functions/` 안, 고친 뒤 `firebase deploy --only functions`)
 - `functions/core.py` — 프롬프트, 제품 매칭, 문구 대조

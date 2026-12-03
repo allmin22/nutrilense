@@ -155,8 +155,8 @@ class _ClaimStatsCard extends StatelessWidget {
                 const Gap(16),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    _legend(const Color(0xFF2BB673), '인정 문구와 일치', match),
-                    _legend(AppColors.amber, '유사 (표현 다름)', similar),
+                    _legend(const Color(0xFF2BB673), '인정 범위 내 표현', match),
+                    _legend(AppColors.amber, '인정 문구보다 강한 표현', similar),
                     _legend(AppColors.red, '확인 필요', check),
                     const Gap(4),
                     Text('문구 $total개', style: const TextStyle(color: AppColors.muted, fontSize: 12)),

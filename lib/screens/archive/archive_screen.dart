@@ -143,7 +143,7 @@ class _ReportTile extends StatelessWidget {
                 const Gap(6),
                 Wrap(spacing: 4, runSpacing: 4, children: [
                   StatusBadge('일치 ${s['match']}'),
-                  StatusBadge('유사 ${s['similar']}', tone: BadgeTone.similar),
+                  StatusBadge('강한 표현 ${s['similar']}', tone: BadgeTone.similar),
                   StatusBadge('확인 필요 ${s['needsCheck']}', tone: BadgeTone.check),
                 ]),
               ],

@@ -13,7 +13,7 @@ class HomeScreen extends StatelessWidget {
 
   static const _checks = [
     '건강기능식품 신고 여부 (식약처 DB)',
-    '인정 기능성 문구 대조 (일치·유사·없음)',
+    '인정 기능성 문구 대조 (인정 범위 내·강한 표현·인정 안 됨)',
     '질병 예방·치료 관련 표현 확인',
     '심의필 번호 표기 여부',
     '섭취 시 주의사항 (식약처 DB)',

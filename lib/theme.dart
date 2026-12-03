@@ -11,7 +11,7 @@ class AppColors {
   static const mint      = Color(0xFF82F5C1); // 일치·확인 배지
   static const mintBg    = Color(0xFFE6FBF1);
   static const blueBg    = Color(0xFFEFF4FF); // 광고 문구 박스
-  static const amber     = Color(0xFFF2C94C); // 유사(표현 다름)
+  static const amber     = Color(0xFFF2C94C); // 인정 문구보다 강한 표현
   static const amberBg   = Color(0xFFFFF7E0);
   static const red       = Color(0xFFBA1A1A); // 목록에 없음·질병 표현
   static const redBg     = Color(0xFFFFEDEA);

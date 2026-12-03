@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../widgets/app_logo.dart';
 import '../../models/report.dart';
@@ -56,9 +57,20 @@ class ReportView extends StatelessWidget {
                 ? const StatusBadge('DB 조회됨')
                 : const StatusBadge('조회되지 않음', tone: BadgeTone.neutral),
             [const Text('식약처 「식품안전나라」 품목제조신고 데이터에서 조회한 결과입니다.')],
+          )
+        else
+          // 제품을 못 찾았거나 사용자가 고르지 않은 경우: 단정하지 않고 확인 방법 안내
+          _card(
+            '1. 건강기능식품 신고 여부',
+            const StatusBadge('조회되지 않음', tone: BadgeTone.neutral),
+            _notFoundGuide(
+              skipped: report.candidates.isNotEmpty,
+              claimCount: claims.where((c) => c['state'] == 'unverified').length,
+            ),
           ),
         if (!noProduct)
           _card('2. 기능성 문구 대조', StatusBadge('${claims.length}개 문구'), [
+            _criteriaButton(context),
             for (final c in claims) _claim(c),
           ])
         // 제품이 DB에 없는데 효능을 주장하는 문구 → 대조 기준이 없다는 사실만 보여줌
@@ -66,6 +78,7 @@ class ReportView extends StatelessWidget {
           _card('2. 효능 주장 문구', const StatusBadge('대조 기준 없음', tone: BadgeTone.check), [
             const Text('식약처 품목제조신고 DB에서 제품이 조회되지 않아, 아래 효능 주장을 인정 기능성과 대조할 수 없어요.',
                 style: TextStyle(color: AppColors.muted, fontSize: 12)),
+            _criteriaButton(context),
             for (final c in claims) _claim(c),
           ]),
         if (ruleHits.isNotEmpty || item('rules') != null)
@@ -74,7 +87,7 @@ class ReportView extends StatelessWidget {
             ruleHits.isEmpty
                 ? const StatusBadge('해당 표현 없음')
                 : StatusBadge('${ruleHits.length}건 확인 필요', tone: BadgeTone.check),
-            [for (final h in ruleHits) _ruleHit(h)],
+            [for (final h in ruleHits) _ruleHit(h), if (ruleHits.isNotEmpty) _basisNote()],
           )
         else
           _card(
@@ -132,23 +145,117 @@ class ReportView extends StatelessWidget {
         ]),
       );
 
-  /// 규칙표에 걸린 광고 문구 + 왜 확인이 필요한지 + 근거 법령
-  Widget _ruleHit(Map<String, dynamic> h) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('"${h['text']}"', style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600)),
-          Text('${h['message'] ?? ''}', style: const TextStyle(color: AppColors.body, fontSize: 13)),
-          Text('근거: ${h['law'] ?? ''}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+  /// 3번 카드 한 줄: 광고 문구 + 유형 + 찾은 방법(단어 일치 / AI 분류) + 근거 법령
+  Widget _ruleHit(Map<String, dynamic> h) {
+    final by = ((h['by'] as List?) ?? const ['regex']).map((e) => '$e').toSet();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('"${h['text']}"', style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600)),
+        const Gap(4),
+        Wrap(spacing: 6, runSpacing: 4, children: [
+          if ((h['title'] ?? '').toString().isNotEmpty) _basisChip('${h['title']}', strong: true),
+          if (by.contains('regex')) _basisChip('단어 일치'),
+          if (by.contains('ai')) _basisChip('AI 분류'),
         ]),
+        const Gap(4),
+        Text('${h['message'] ?? ''}', style: const TextStyle(color: AppColors.body, fontSize: 13)),
+        Text('근거: ${h['law'] ?? ''}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+      ]),
+    );
+  }
+
+  Widget _basisChip(String label, {bool strong = false}) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: strong ? AppColors.redBg : AppColors.neutralBg,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(label,
+            style: TextStyle(color: strong ? AppColors.red : AppColors.muted, fontSize: 11)),
+      );
+
+  /// 3번 카드 아래 안내: 두 가지 확인 방법의 차이
+  Widget _basisNote() => const Padding(
+        padding: EdgeInsets.only(top: 6),
+        child: Text(
+          '· 단어 일치: 법령상 문제 될 수 있는 표현 목록과 글자가 일치한 문구\n'
+          '· AI 분류: AI가 문맥을 보고 해당 유형으로 분류한 문구 (틀릴 수 있어요)',
+          style: TextStyle(color: AppColors.muted, fontSize: 11),
+        ),
+      );
+
+  /// 1번 카드: DB에서 조회되지 않을 때 안내
+  /// skipped: 후보는 있었지만 사용자가 '목록에 없어요'를 고른 경우
+  List<Widget> _notFoundGuide({required bool skipped, required int claimCount}) {
+    const body = TextStyle(color: AppColors.body, fontSize: 14);
+    const head = TextStyle(color: AppColors.ink, fontWeight: FontWeight.bold, fontSize: 14);
+    const small = TextStyle(color: AppColors.muted, fontSize: 12);
+    return [
+      Text(
+        skipped
+            ? '식약처 건강기능식품 품목제조신고 DB에 비슷한 제품이 있었지만, 이 광고의 제품으로 선택하지 않았어요.'
+            : '식약처 건강기능식품 품목제조신고 DB에서 이 제품명을 찾지 못했어요.',
+        style: body,
+      ),
+      if (claimCount > 0) ...[
+        const Gap(10),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: AppColors.amberBg, borderRadius: BorderRadius.circular(10)),
+          child: Text('⚠️ 이 광고는 효능을 주장하는 문구가 $claimCount개 있어요.\n건강기능식품인지 꼭 확인해 보세요.',
+              style: const TextStyle(color: AppColors.ink, fontSize: 14)),
+        ),
+      ],
+      const Gap(14),
+      const Text('이런 경우일 수 있어요', style: head),
+      const Gap(4),
+      const Text('· 건강기능식품이 아닌 일반식품\n'
+          '· 광고 이름과 신고된 제품명이 다른 경우\n'
+          '· 수입 제품이거나 최근에 신고된 제품', style: body),
+      const Gap(14),
+      const Text('직접 확인하는 방법', style: head),
+      const Gap(4),
+      const Text("① 포장이나 상세페이지에서 '건강기능식품' 문구와 인증 마크 찾기\n"
+          '② 식품안전나라에서 제품명 검색', style: body),
+      const Gap(6),
+      OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(foregroundColor: AppColors.primary),
+        icon: const Icon(Symbols.open_in_new, size: 18),
+        label: const Text('식품안전나라 열기'),
+        onPressed: () => launchUrl(Uri.parse('https://www.foodsafetykorea.go.kr/'),
+            mode: LaunchMode.externalApplication),
+      ),
+      const Gap(8),
+      const Text('※ 조회되지 않는다고 해서 건강기능식품이 아니라는 뜻은 아니에요.', style: small),
+    ];
+  }
+
+  /// ⓘ 판정 기준 보기 → 바텀시트로 라벨 뜻 설명
+  Widget _criteriaButton(BuildContext context) => Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          style: TextButton.styleFrom(
+              padding: EdgeInsets.zero, visualDensity: VisualDensity.compact,
+              foregroundColor: AppColors.primary),
+          icon: const Icon(Symbols.info, size: 18),
+          label: const Text('판정 기준 보기', style: TextStyle(fontSize: 13)),
+          onPressed: () => showModalBottomSheet<void>(
+            context: context,
+            showDragHandle: true,
+            builder: (_) => const _CriteriaSheet(),
+          ),
+        ),
       );
 
   Widget _claim(Map<String, dynamic> c) {
     final (label, tone) = switch (c['state']) {
-      'match' => ('인정 문구와 일치', BadgeTone.ok),
-      'similar' => ('유사 (표현 다름)', BadgeTone.similar),
-      'unverified' => ('효능 주장 · 대조 불가', BadgeTone.check),
+      'match' => ('인정 범위 내 표현', BadgeTone.ok),
+      'similar' => ('인정 문구보다 강한 표현', BadgeTone.similar),
+      'unverified' => ('효능 주장 · DB 미조회로 대조 불가', BadgeTone.check),
       'not_checked' => ('대조하지 못함', BadgeTone.neutral),
-      _ => ('인정 목록에 없음', BadgeTone.check),
+      _ => ('인정되지 않은 효능 주장', BadgeTone.check),
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -212,4 +319,43 @@ class _AdImageCard extends StatelessWidget {
       },
     );
   }
+}
+
+/// 2번 카드 판정 기준 설명
+class _CriteriaSheet extends StatelessWidget {
+  const _CriteriaSheet();
+
+  static const _rows = [
+    ('인정 범위 내 표현', BadgeTone.ok,
+        '식약처가 이 제품에 인정한 기능성과 뜻이 같고, 효과를 더 세게 말하지 않아요.'),
+    ('인정 문구보다 강한 표현', BadgeTone.similar,
+        '같은 방향이지만 인정 문구보다 더 확실하거나 구체적인 효과를 약속해요. 원문과 인정 문구를 비교해 보세요.'),
+    ('인정되지 않은 효능 주장', BadgeTone.check,
+        '효능을 주장하지만 이 제품의 인정 기능성 목록에 같은 방향의 항목이 없어요.'),
+    ('효능 주장 · DB 미조회로 대조 불가', BadgeTone.check,
+        '제품이 식약처 품목제조신고 DB에서 조회되지 않아, 비교할 인정 기능성이 없어요.'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('기능성 문구 판정 기준',
+                style: TextStyle(color: AppColors.ink, fontSize: 18, fontWeight: FontWeight.bold)),
+            const Gap(4),
+            const Text('광고 문구를 식약처가 그 제품에 인정한 기능성 문구와 비교한 결과예요.',
+                style: TextStyle(color: AppColors.muted, fontSize: 13)),
+            const Gap(16),
+            for (final (label, tone, desc) in _rows) ...[
+              StatusBadge(label, tone: tone),
+              const Gap(4),
+              Text(desc, style: const TextStyle(color: AppColors.body, fontSize: 14)),
+              const Gap(14),
+            ],
+            const Text('※ 법적 판단이나 제품 평가가 아니라, 공공데이터와 비교한 결과예요. 효능 주장이 없는 문구(추천 대상, 인증 표시 등)는 목록에서 빠져요.',
+                style: TextStyle(color: AppColors.muted, fontSize: 12)),
+          ]),
+        ),
+      );
 }

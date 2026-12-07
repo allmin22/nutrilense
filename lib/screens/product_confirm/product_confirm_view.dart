@@ -88,10 +88,10 @@ class _ProductConfirmViewState extends State<ProductConfirmView> {
                 style: TextStyle(color: AppColors.mint, fontSize: 12, fontWeight: FontWeight.bold)),
             Gap(4),
             Text('이 광고의 제품이 맞나요?',
-                style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+                style: TextStyle(color: AppColors.ink, fontSize: 22, fontWeight: FontWeight.bold)),
             Gap(4),
             Text('광고에서 읽은 정보로 식약처 품목제조신고 DB를 검색했어요.',
-                style: TextStyle(color: Colors.white70)),
+                style: TextStyle(color: AppColors.muted)),
           ]),
         ),
         SectionCard(
@@ -159,8 +159,8 @@ class _ProductConfirmViewState extends State<ProductConfirmView> {
               height: 48,
               child: OutlinedButton(
                 style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white54)),
+                    foregroundColor: AppColors.ink,
+                    side: const BorderSide(color: AppColors.border)),
                 onPressed: _busy ? null : _showNotFound,
                 child: const Text('목록에 없어요'),
               ),

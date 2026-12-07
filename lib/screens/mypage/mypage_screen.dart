@@ -12,6 +12,7 @@ import '../../services/report_service.dart';
 import '../../services/user_service.dart';
 import '../../theme.dart';
 import '../../widgets/section_card.dart';
+import '../main_shell.dart';
 
 /// 피그마: 마이페이지
 class MyPageScreen extends StatelessWidget {
@@ -90,14 +91,14 @@ class MyPageScreen extends StatelessWidget {
         ),
         const _ClaimStatsCard(),
         const SectionCard(
-          child: Text('하루 1회 식약처 데이터를 받아 대조해요 (데이터 연동은 4단계)',
+          child: Text('식약처 식품안전나라 건강기능식품 품목제조신고 데이터와 대조해요.\n데이터 기준일: 2026-11-29',
               style: TextStyle(color: AppColors.muted)),
         ),
         Padding(
           padding: const EdgeInsets.all(16),
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white, side: const BorderSide(color: Colors.white54)),
+                foregroundColor: AppColors.ink, side: const BorderSide(color: AppColors.border)),
             onPressed: () => auth.signOut(),
             child: const Text('로그아웃'),
           ),
@@ -137,7 +138,11 @@ class _ClaimStatsCard extends StatelessWidget {
             if (total == 0)
               const Text('아직 대조가 끝난 광고가 없어요.', style: TextStyle(color: AppColors.muted))
             else
-              Row(children: [
+              // 차트를 누르면 '검증결과' 탭(가장 최근 리포트)으로 이동
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => mainTab.value = 3,
+                child: Row(children: [
                 SizedBox(
                   width: 120,
                   height: 120,
@@ -160,9 +165,12 @@ class _ClaimStatsCard extends StatelessWidget {
                     _legend(AppColors.red, '확인 필요', check),
                     const Gap(4),
                     Text('문구 $total개', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                    const Text('눌러서 최근 검증결과 보기 ›',
+                        style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w600)),
                   ]),
                 ),
               ]),
+              ),
           ]),
         );
       },

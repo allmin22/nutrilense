@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../services/auth_service.dart';
 import '../../services/user_service.dart';
+import '../../theme.dart';
 
 /// 피그마: 온보딩 2 (닉네임). Google 첫 가입 때만 보인다.
 class NicknameScreen extends StatefulWidget {
@@ -57,7 +58,7 @@ class _NicknameScreenState extends State<NicknameScreen> {
         padding: const EdgeInsets.all(24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Nutrilense에서 쓸 이름을 정해 주세요',
-              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+              style: TextStyle(color: AppColors.ink, fontSize: 20, fontWeight: FontWeight.bold)),
           const Gap(16),
           TextField(
             controller: _c,

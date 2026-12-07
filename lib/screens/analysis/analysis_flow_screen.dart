@@ -69,11 +69,11 @@ class AnalyzingView extends StatelessWidget {
               width: 180,
               height: 180,
               errorBuilder: (context, error, stackTrace) =>
-                  const CircularProgressIndicator(color: AppColors.mint),
+                  const CircularProgressIndicator(color: AppColors.primary),
             ),
             const Gap(16),
             // flutter_animate: 단계가 바뀔 때마다 문구가 새로 떠오름
-            Text(_labels[step] ?? '', style: const TextStyle(color: Colors.white))
+            Text(_labels[step] ?? '', style: const TextStyle(color: AppColors.ink))
                 .animate(key: ValueKey(step))
                 .fadeIn(duration: 400.ms)
                 .slideY(begin: 0.3, end: 0),
@@ -96,10 +96,10 @@ class StoppedView extends StatelessWidget {
             const Icon(Symbols.error, size: 56, color: AppColors.red),
             const Gap(12),
             const Text('대조가 중단되었어요',
-                style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                style: TextStyle(color: AppColors.ink, fontSize: 20, fontWeight: FontWeight.bold)),
             const Gap(8),
             Text(message ?? '광고 문구를 충분히 읽지 못했어요. 글자가 잘 보이게 다시 캡처해 주세요.',
-                textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+                textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
             const Gap(24),
             SizedBox(
               width: double.infinity,
@@ -112,7 +112,7 @@ class StoppedView extends StatelessWidget {
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('홈으로', style: TextStyle(color: Colors.white70)),
+              child: const Text('홈으로', style: TextStyle(color: AppColors.muted)),
             ),
           ]),
         ),

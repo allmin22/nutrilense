@@ -5,6 +5,7 @@ import '../../widgets/app_logo.dart';
 import '../../models/report.dart';
 import '../../services/report_service.dart';
 import 'report_view.dart';
+import '../../theme.dart';
 
 /// 하단 "검증결과" 탭: 가장 최근에 완료된 리포트
 class LatestReportScreen extends StatelessWidget {
@@ -20,7 +21,7 @@ class LatestReportScreen extends StatelessWidget {
           return Scaffold(
             appBar: AppBar(title: const BrandTitle('검증결과')),
             body: const Center(
-              child: Text('아직 완료된 대조가 없어요', style: TextStyle(color: Colors.white70)),
+              child: Text('아직 완료된 대조가 없어요', style: TextStyle(color: AppColors.muted)),
             ),
           );
         }

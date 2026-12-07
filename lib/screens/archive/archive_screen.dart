@@ -21,14 +21,63 @@ const statusLabels = {
   ReportStatus.stopped: '중단',
 };
 
-/// 피그마: 저장된 광고 리포트 보관함 (필터 칩은 다음에 추가)
-class ArchiveScreen extends StatelessWidget {
+/// 보관함 정렬 기준
+enum ArchiveSort { latest, needsCheck }
+
+const _sortLabels = {
+  ArchiveSort.latest: '최신순',
+  ArchiveSort.needsCheck: '확인 필요 많은 순',
+};
+
+/// 피그마: 저장된 광고 리포트 보관함 (오른쪽 위에서 정렬 변경)
+class ArchiveScreen extends StatefulWidget {
   const ArchiveScreen({super.key});
+  @override
+  State<ArchiveScreen> createState() => _ArchiveScreenState();
+}
+
+class _ArchiveScreenState extends State<ArchiveScreen> {
+  ArchiveSort _sort = ArchiveSort.latest;
+
+  static int _needsCheck(Report r) =>
+      ((r.result?['summary'] as Map?)?['needsCheck'] as num?)?.toInt() ?? -1; // 분석 안 끝난 건 맨 뒤
+
+  static int _latest(Report a, Report b) {
+    final da = a.createdAt, db = b.createdAt;
+    if (da == null || db == null) return da == null ? (db == null ? 0 : -1) : 1; // 방금 만든 것(시간 없음)이 맨 앞
+    return db.compareTo(da);
+  }
+
+  List<Report> _sorted(List<Report> list) {
+    final out = [...list];
+    out.sort(switch (_sort) {
+      ArchiveSort.latest => _latest,
+      ArchiveSort.needsCheck => (a, b) {
+          final c = _needsCheck(b).compareTo(_needsCheck(a));
+          return c != 0 ? c : _latest(a, b);
+        },
+    });
+    return out;
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const BrandTitle('보관함')),
+      appBar: AppBar(
+        title: const BrandTitle('보관함'),
+        actions: [
+          PopupMenuButton<ArchiveSort>(
+            tooltip: '정렬',
+            icon: const Icon(Symbols.filter_list),
+            initialValue: _sort,
+            onSelected: (v) => setState(() => _sort = v),
+            itemBuilder: (_) => [
+              for (final v in ArchiveSort.values)
+                CheckedPopupMenuItem(value: v, checked: v == _sort, child: Text(_sortLabels[v]!)),
+            ],
+          ),
+        ],
+      ),
       body: StreamBuilder<List<Report>>(
         stream: context.read<ReportService>().watchMine(),
         builder: (context, snap) {
@@ -37,22 +86,27 @@ class ArchiveScreen extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text('불러오기 실패: ${snap.error}',
-                    style: const TextStyle(color: Colors.white)),
+                    style: const TextStyle(color: AppColors.ink)),
               ),
             );
           }
           if (!snap.hasData) return const Center(child: CircularProgressIndicator());
-          final list = snap.data!;
+          final list = _sorted(snap.data!);
           if (list.isEmpty) {
             return const Center(
-              child: Text('보관된 리포트가 없어요', style: TextStyle(color: Colors.white70)),
+              child: Text('보관된 리포트가 없어요', style: TextStyle(color: AppColors.muted)),
             );
           }
           return ListView(padding: const EdgeInsets.symmetric(vertical: 8), children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Text('보관된 대조 목록 (${list.length})',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              child: Row(children: [
+                Expanded(
+                  child: Text('보관된 대조 목록 (${list.length})',
+                      style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.bold)),
+                ),
+                Text(_sortLabels[_sort]!, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+              ]),
             ),
             for (final r in list) _ReportTile(key: ValueKey(r.id), report: r),
           ]);

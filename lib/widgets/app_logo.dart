@@ -33,6 +33,6 @@ class BrandTitle extends StatelessWidget {
         const AppLogo(size: 28),
         const Gap(8),
         const Text('Nutrilense', style: TextStyle(fontWeight: FontWeight.bold)),
-        Text('  |  $page', style: const TextStyle(fontSize: 15, color: Colors.white70)),
+        Text('  |  $page', style: const TextStyle(fontSize: 15, color: AppColors.barMuted)),
       ]);
 }

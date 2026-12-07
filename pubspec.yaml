@@ -1,5 +1,5 @@
 name: nutrilense
-description: "A new Flutter project."
+description: "건강기능식품 광고 문구를 식약처 공공데이터와 대조하는 앱"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev

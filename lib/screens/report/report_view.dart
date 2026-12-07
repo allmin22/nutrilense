@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:gap/gap.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -36,18 +37,39 @@ class ReportView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const BrandTitle('검증결과')),
       body: ListView(padding: const EdgeInsets.symmetric(vertical: 8), children: <Widget>[
-        _AdImageCard(imagePath: report.imagePath),
+        // 맨 위: 조회 상태 라벨은 카드 밖, 카드 안에는 제품명·신고번호만
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: StatusBadge(noProduct ? '제품 없이 문구만 대조' : '식약처 품목제조신고 DB 조회됨',
+                tone: noProduct ? BadgeTone.neutral : BadgeTone.ok, large: true),
+          ),
+        ),
         SectionCard(
+          color: AppColors.mintBg,
+          borderColor: AppColors.primary,
+          margin: const EdgeInsets.fromLTRB(16, 6, 16, 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            StatusBadge(noProduct ? '제품 없이 문구만 대조' : '식약처 품목제조신고 DB 조회됨',
-                tone: noProduct ? BadgeTone.neutral : BadgeTone.ok),
-            const Gap(8),
             Text('${product?['name'] ?? report.extracted?['productName'] ?? '제품 미확인'}',
                 style: const TextStyle(
-                    color: AppColors.ink, fontSize: 18, fontWeight: FontWeight.bold)),
+                    color: AppColors.ink, fontSize: 20, fontWeight: FontWeight.bold)),
             if (!noProduct)
               Text('품목제조신고번호: ${product['reportNo'] ?? '-'}',
                   style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+          ]),
+        ),
+        _AdImageCard(imagePath: report.imagePath),
+        // 원본 광고와 번호 카드 사이 구분
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 20, 20, 4),
+          child: Row(children: [
+            Icon(Symbols.checklist, color: AppColors.primary, size: 22),
+            Gap(8),
+            Text('식약처 기준 대조 결과',
+                style: TextStyle(color: AppColors.ink, fontSize: 17, fontWeight: FontWeight.bold)),
+            Gap(8),
+            Expanded(child: Divider(color: AppColors.border, thickness: 1)),
           ]),
         ),
         if (!noProduct)
@@ -120,7 +142,7 @@ class ReportView extends StatelessWidget {
           padding: EdgeInsets.all(16),
           child: Text(
             'Nutrilense는 식약처 공공데이터와 관련 법령을 기준으로 대조 결과만 보여주며, 제품을 평가하지 않습니다.',
-            style: TextStyle(color: Colors.white60, fontSize: 12),
+            style: TextStyle(color: AppColors.muted, fontSize: 12),
           ),
         ),
       ]
@@ -136,7 +158,7 @@ class ReportView extends StatelessWidget {
           Row(children: [
             Expanded(
               child: Text(title,
-                  style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.bold)),
+                  style: const TextStyle(color: AppColors.ink, fontSize: 17, fontWeight: FontWeight.bold)),
             ),
             badge,
           ]),
@@ -166,13 +188,16 @@ class ReportView extends StatelessWidget {
   }
 
   Widget _basisChip(String label, {bool strong = false}) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           color: strong ? AppColors.redBg : AppColors.neutralBg,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(label,
-            style: TextStyle(color: strong ? AppColors.red : AppColors.muted, fontSize: 11)),
+            style: TextStyle(
+                color: strong ? AppColors.red : AppColors.muted,
+                fontSize: strong ? 13 : 12,
+                fontWeight: strong ? FontWeight.bold : FontWeight.w500)),
       );
 
   /// 3번 카드 아래 안내: 두 가지 확인 방법의 차이
@@ -260,9 +285,9 @@ class ReportView extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        StatusBadge(label, tone: tone),
-        const Gap(4),
-        Text('"${c['text']}"', style: const TextStyle(color: AppColors.ink)),
+        StatusBadge(label, tone: tone, large: true),
+        const Gap(6),
+        Text('"${c['text']}"', style: const TextStyle(color: AppColors.ink, fontSize: 15)),
         if (c['source'] != null)
           Text('식약처 인정 기능성: ${c['source']}',
               style: const TextStyle(color: AppColors.muted, fontSize: 12)),
@@ -289,6 +314,8 @@ class _AdImageCard extends StatelessWidget {
               backgroundColor: Colors.black,
               appBar: AppBar(
                   backgroundColor: Colors.black,
+                  foregroundColor: Colors.white,
+                  systemOverlayStyle: SystemUiOverlayStyle.light,
                   title: const Text('원본 광고 (두 손가락으로 확대)')),
               body: PhotoView(
                 imageProvider: NetworkImage(url),
@@ -348,8 +375,8 @@ class _CriteriaSheet extends StatelessWidget {
                 style: TextStyle(color: AppColors.muted, fontSize: 13)),
             const Gap(16),
             for (final (label, tone, desc) in _rows) ...[
-              StatusBadge(label, tone: tone),
-              const Gap(4),
+              StatusBadge(label, tone: tone, large: true),
+              const Gap(6),
               Text(desc, style: const TextStyle(color: AppColors.body, fontSize: 14)),
               const Gap(14),
             ],
